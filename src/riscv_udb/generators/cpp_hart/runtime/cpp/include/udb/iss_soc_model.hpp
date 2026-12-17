@@ -434,12 +434,12 @@ namespace udb {
           m_memory.write(
               phys_addr,
               std::max(static_cast<int64_t>(orig), static_cast<int64_t>(value)),
-              4);
+              8);
           return orig;
         }
         case AmoOperation::Maxu: {
           uint64_t orig = m_memory.read(phys_addr, 8);
-          m_memory.write(phys_addr, std::max(orig, value & 0xffffffff), 4);
+          m_memory.write(phys_addr, std::max(orig, value), 8);
           return orig;
         }
         case AmoOperation::Min: {
@@ -447,12 +447,12 @@ namespace udb {
           m_memory.write(
               phys_addr,
               std::min(static_cast<int64_t>(orig), static_cast<int64_t>(value)),
-              4);
+              8);
           return orig;
         }
         case AmoOperation::Minu: {
           uint64_t orig = m_memory.read(phys_addr, 8);
-          m_memory.write(phys_addr, std::min(orig, value), 4);
+          m_memory.write(phys_addr, std::min(orig, value), 8);
           return orig;
         }
         default:
