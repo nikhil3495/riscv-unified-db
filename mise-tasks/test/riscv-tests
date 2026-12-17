@@ -26,10 +26,21 @@ mapfile -t tests < <("${make[@]}" -s list-scalar)
 
 failed=0
 for name in "${tests[@]}"; do
-  if ! timeout "$usage_timeout" "$iss" -m "$config" -c "cfgs/${config}-riscv-tests.yaml" \
-    "$build/$name" >"$build/$name.log" 2>&1; then
-    echo "FAIL: $name (see $build/$name.log)"
+  t0=$(date +%s%N)
+  rc=0
+  timeout "$usage_timeout" "$iss" -m "$config" -c "cfgs/${config}-riscv-tests.yaml" \
+    "$build/$name" >"$build/$name.log" 2>&1 || rc=$?
+  ms=$(( ($(date +%s%N) - t0) / 1000000 ))
+  if [ "$rc" -ne 0 ]; then
+    echo "EXP FAIL: $name rc=$rc ${ms}ms"
+    echo "::group::log $name"; tail -n 30 "$build/$name.log"; echo "::endgroup::"
+    echo "::group::trace $name"
+    timeout "$usage_timeout" "$iss" -m "$config" -c "cfgs/${config}-riscv-tests.yaml" -t inst \
+      "$build/$name" 2>&1 | tail -n 80 || true
+    echo "::endgroup::"
     failed=1
+  else
+    echo "EXP PASS: $name ${ms}ms"
   fi
 done
 exit $failed
