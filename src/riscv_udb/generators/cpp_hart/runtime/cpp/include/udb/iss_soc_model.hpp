@@ -461,7 +461,9 @@ namespace udb {
     }
 
     uint8_t pma_applies_Q_(PmaAttribute attr, uint64_t paddr, uint32_t len) {
-      return true;
+      // All memory is main memory that supports every AMO and LR/SC, so the
+      // attributes that forbid them do not apply.
+      return attr.value() != PmaAttribute::AmoNone && attr.value() != PmaAttribute::RsrvNone;
     }
 
 

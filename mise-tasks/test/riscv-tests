@@ -35,8 +35,8 @@ for name in "${tests[@]}"; do
     echo "EXP FAIL: $name rc=$rc ${ms}ms"
     echo "::group::log $name"; tail -n 30 "$build/$name.log"; echo "::endgroup::"
     echo "::group::trace $name"
-    timeout "$usage_timeout" "$iss" -m "$config" -c "cfgs/${config}-riscv-tests.yaml" -t inst \
-      "$build/$name" 2>&1 | tail -n 80 || true
+    timeout "$usage_timeout" "$iss" -m "$config" -c "cfgs/${config}-riscv-tests.yaml" \
+      "$build/$name" -t inst 2>&1 | tail -n 80 || true
     echo "::endgroup::"
     failed=1
   else
