@@ -461,6 +461,9 @@ class Emitter:
             try:
                 init = emit(node.init)
                 self.symtab.get(node.init.lhs.name).value = None
+                # The body and update run many times, so a variable that they
+                # assign has no single known value anywhere in the loop.
+                node.nullify_assignments(self.symtab)
                 condition, update = emit(node.condition), emit(node.update)
                 body = "\n".join(self.statement(child, indent + 2) for child in node.stmts)
                 return f"{pad}for ({init}; {condition}; {update}) {{\n{body}\n{pad}}}"

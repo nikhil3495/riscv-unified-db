@@ -72,6 +72,21 @@ def test_emission_owns_scopes_and_preserves_native_decode_access():
     assert table.levels == 2
 
 
+def test_variable_assigned_in_a_loop_is_not_folded_to_its_initial_value():
+    # rev8 keeps a byte index in a variable that the loop body decrements
+    table = SymbolTable()
+    body = parse_function_body(
+        "Bits<16> input = 16'h1234; Bits<16> output = 0; U32 j = 15;"
+        "for (U32 i = 0; i < 16; i = i + 8) { output[i+7:i] = input[j:j-7]; j = j - 8; }"
+    )
+    table.push(body)
+    table.add("__expected_return_type", VOID_TYPE)
+    body.type_check(table)
+    text = Emitter(table).statement(body)
+    assert "input.extract(j, " in text
+    assert "extract<" not in text
+
+
 def test_native_type_families():
     assert cpp_type(Type(TypeKind.BITS, width=32)) == "_PossiblyUnknownBits<32, false>"
     assert (
